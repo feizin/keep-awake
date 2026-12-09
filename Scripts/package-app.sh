@@ -18,6 +18,7 @@ iconutil -c icns "$ROOT_DIR/Resources/KeepAwake.iconset" -o "$ROOT_DIR/Resources
 cp "$BIN_DIR/KeepAwake" "$CONTENTS_DIR/MacOS/KeepAwake"
 cp "$ROOT_DIR/SupportFiles/KeepAwake-Info.plist" "$CONTENTS_DIR/Info.plist"
 cp "$ROOT_DIR/Resources/KeepAwake.icns" "$CONTENTS_DIR/Resources/KeepAwake.icns"
+cp "$ROOT_DIR/Resources/MenuBarIcon.png" "$CONTENTS_DIR/Resources/MenuBarIcon.png"
 chmod +x "$CONTENTS_DIR/MacOS/KeepAwake"
 codesign --force --sign - "$APP_DIR"
 

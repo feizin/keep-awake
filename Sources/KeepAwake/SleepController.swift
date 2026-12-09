@@ -27,6 +27,7 @@ enum SleepState: Equatable {
         case .failed: "exclamationmark.triangle"
         }
     }
+
 }
 
 @MainActor
@@ -34,8 +35,10 @@ final class SleepController: ObservableObject {
     static let shared = SleepController()
 
     @Published private(set) var state: SleepState = .stopped
+    @Published private(set) var menuBarOpacity = 0.45
 
     private let service = CaffeinateService()
+    private var iconAnimationTask: Task<Void, Never>?
 
     private init() {}
 
@@ -89,6 +92,7 @@ final class SleepController: ObservableObject {
         }
 
         state = .starting
+        playIconAnimation([0.45, 0.1, 0.25, 0.55, 0.85, 1], interval: 60_000_000)
 
         do {
             try service.start { [weak self] requested, terminationStatus in
@@ -96,6 +100,8 @@ final class SleepController: ObservableObject {
             }
             state = .running
         } catch {
+            iconAnimationTask?.cancel()
+            menuBarOpacity = 1
             state = .failed("无法启动防睡眠进程，请重试。")
         }
     }
@@ -104,9 +110,23 @@ final class SleepController: ObservableObject {
         switch state {
         case .starting, .running:
             state = .stopping
+            playIconAnimation([1, 0.65, 0.45], interval: 70_000_000)
             service.stop()
         case .stopped, .stopping, .failed:
             break
+        }
+    }
+
+    private func playIconAnimation(_ values: [Double], interval: UInt64) {
+        iconAnimationTask?.cancel()
+        iconAnimationTask = Task { [weak self] in
+            guard let self else { return }
+
+            for value in values {
+                if Task.isCancelled { return }
+                self.menuBarOpacity = value
+                try? await Task.sleep(nanoseconds: interval)
+            }
         }
     }
 
@@ -118,6 +138,8 @@ final class SleepController: ObservableObject {
 
         switch state {
         case .starting, .running:
+            iconAnimationTask?.cancel()
+            menuBarOpacity = 1
             state = .failed(
                 terminationStatus == 0
                     ? "防睡眠进程已结束，请重新开启。"
