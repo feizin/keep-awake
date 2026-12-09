@@ -1,20 +1,58 @@
-# Keep Awake
+<p align="center">
+  <img src="./assets/readme/hero.svg" width="100%" alt="Keep Awake：macOS 菜单栏一键防睡眠工具，长任务不中断，手机随时远程 Vibe Coding；基于系统 caffeinate，原生 Swift 实现">
+</p>
 
-![Keep Awake 图标](Resources/KeepAwake.iconset/icon_128x128.png)
+Keep Awake 是一款轻量、原生的 macOS 菜单栏工具：点一下开启防睡眠，再点一下停止。下载、构建、备份等长任务安心跑完；出门在外，用手机随时远程连回 Mac 做 Vibe Coding，也不怕它中途睡着、会话断开。底层只调用系统自带的 `caffeinate`，不需要管理员权限、网络服务或第三方运行时。
 
-Keep Awake 是一款轻量、原生的 macOS 菜单栏工具，通过系统自带的 `caffeinate` 一键开启或停止防睡眠，适合下载、构建、备份和其他长时间任务。
+## 状态一眼可辨
 
-当前版本：`0.1.0`
+<p align="center">
+  <img src="./assets/readme/states.svg" width="100%" alt="菜单栏图标两种状态：关闭 45% 半透明、开启 100% 全亮，切换时淡出淡入">
+</p>
 
-## 功能特性
+菜单栏图标用透明度说话：关闭时半透明（45%），Mac 可正常睡眠；开启时全亮（100%），系统保持唤醒。切换时播放一次短暂的淡出淡入，点击图标即可开启或停止，不用猜当前是否在防睡眠。
 
-- 菜单栏一键开启、停止防睡眠。
-- 显示未开启、开启中、已开启、停止中和异常状态。
-- 自定义单色菜单栏图标，开启时带有一次性淡出、淡入效果。
-- 运行期间退出应用需要确认。
-- 只停止由 Keep Awake 创建的 `caffeinate` 进程，不影响其他程序。
-- 应用退出后自动释放防睡眠断言，并处理父进程直接退出时的清理。
-- 无需管理员权限、网络服务或第三方运行时。
+## 为什么放心用
+
+- 只停止 Keep Awake 自己创建的 `caffeinate` 子进程，不使用 `killall` / `pkill`，不影响其他程序。
+- `caffeinate -w` 绑定应用生命周期：应用退出（含异常退出）后断言自动释放，不留后台进程。
+- 防睡眠开启期间退出应用需要二次确认，避免误关。
+- 不申请完全磁盘访问、辅助功能等无关权限，也不依赖网络连接。
+
+## 工作原理
+
+<p align="center">
+  <img src="./assets/readme/lifecycle.svg" width="100%" alt="Keep Awake 启动 caffeinate -s -w 子进程创建 PreventSystemSleep 断言；停止只终止自己的子进程，退出时断言自动释放">
+</p>
+
+```text
+/usr/bin/caffeinate -s -w <Keep Awake PID>
+```
+
+- `-s`：创建系统防睡眠断言（仅接通电源时保证生效）。
+- `-w`：`caffeinate` 随 Keep Awake 进程结束而退出，降低异常退出后遗留后台进程的风险。
+
+菜单栏由 AppKit `NSStatusItem` 直接驱动，模板图标与透明度动画均为原生实现。
+
+## 快速开始
+
+环境要求：Apple Silicon（`arm64`）MacBook · macOS 13.0+ · Swift 5.9+ 工具链。完整 Xcode 或仅命令行工具链均可构建，使用 Xcode 时可直接打开 `Package.swift`。
+
+```bash
+git clone https://github.com/feizin/keep-awake.git
+cd keep-awake
+./Scripts/package-app.sh
+open "Build/Keep Awake.app"
+```
+
+打包脚本以 Release 配置构建 arm64 可执行文件、生成应用图标，并输出完整应用到 `Build/Keep Awake.app`。
+
+## 使用方法
+
+1. 点击菜单栏中的 Keep Awake 图标，选择「开启防睡眠」。
+2. 菜单显示「已开启」后，开始执行长时间任务。
+3. 任务完成后，选择「停止防睡眠」。
+4. 防睡眠开启期间退出应用，会先弹出确认。
 
 ## 使用限制
 
@@ -24,55 +62,7 @@ Keep Awake 是一款轻量、原生的 macOS 菜单栏工具，通过系统自�
 - 用户手动睡眠、关机或重启不属于防睡眠失败。
 - 当前仅面向 Apple Silicon 芯片的 MacBook Air 和 MacBook Pro。
 
-## 环境要求
-
-- Apple Silicon MacBook，处理器架构为 `arm64`。
-- macOS 13.0 或更高版本。
-- Swift 5.9 或更高版本的工具链。
-- macOS 自带的 `caffeinate`、`iconutil` 和 `codesign`。
-
-可以使用完整 Xcode，也可以仅使用 Swift 命令行工具链完成构建。使用 Xcode 时可直接打开 `Package.swift`。
-
-## 构建与运行
-
-克隆仓库并进入项目目录：
-
-```bash
-git clone https://github.com/feizin/keep-awake.git
-cd keep-awake
-```
-
-执行打包脚本：
-
-```bash
-./Scripts/package-app.sh
-```
-
-启动应用：
-
-```bash
-open "Build/Keep Awake.app"
-```
-
-脚本会以 Release 配置构建 arm64 可执行文件，生成应用图标，并将完整应用输出到：
-
-```text
-Build/Keep Awake.app
-```
-
-## 使用方法
-
-1. 点击菜单栏中的 Keep Awake 图标。
-2. 选择“开启防睡眠”。
-3. 菜单文字变为“已开启”后，开始执行长时间任务。
-4. 任务完成后，选择“停止防睡眠”。
-5. 防睡眠开启时退出应用，需要确认退出操作。
-
-菜单栏图标以透明度区分状态：未开启时为半透明，开启后恢复全亮，并在切换时显示一次短暂的淡出、淡入效果。
-
 ## 集成测试
-
-正常启停测试：
 
 ```bash
 swift run KeepAwakeIntegrationTests
@@ -90,14 +80,15 @@ PASS: start/stop creates and releases PreventSystemSleep
 swift run KeepAwakeIntegrationTests --exit-without-stop
 ```
 
-测试会操作系统电源断言，建议在接通电源且没有其他程序占用 `PreventSystemSleep` 断言时运行。测试结束后可通过以下命令检查：
+测试会操作系统电源断言，建议在接通电源且没有其他程序占用 `PreventSystemSleep` 断言时运行。结束后可复查：
 
 ```bash
 pmset -g assertions
 pgrep -fl caffeinate
 ```
 
-## 项目结构
+<details>
+<summary>项目结构</summary>
 
 ```text
 keep-awake/
@@ -117,24 +108,10 @@ keep-awake/
     └── KeepAwake-Info.plist       # Bundle 配置
 ```
 
-## 实现说明
+</details>
 
-应用通过固定路径和参数启动系统程序：
-
-```text
-/usr/bin/caffeinate -s -w <Keep Awake PID>
-```
-
-其中：
-
-- `-s` 创建系统防睡眠断言。
-- `-w` 将 `caffeinate` 的生命周期与 Keep Awake 进程关联，降低应用异常退出后遗留后台进程的风险。
-- 停止时只终止应用保存的子进程，不使用 `killall caffeinate` 或 `pkill caffeinate`。
-- 菜单栏使用 AppKit `NSStatusItem`，直接控制菜单、模板图标和透明度动画。
-
-应用默认不申请完全磁盘访问、辅助功能或其他无关权限，也不依赖网络连接。
-
-## 分发说明
+<details>
+<summary>分发说明</summary>
 
 当前打包脚本使用本地 ad hoc 签名，适合本机开发和测试。正式对外分发前还需要：
 
@@ -144,3 +121,5 @@ keep-awake/
 - 按需要制作 DMG 或其他安装包。
 
 第三方菜单栏图标的授权与署名要求应在公开发布前另行确认。
+
+</details>

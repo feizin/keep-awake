@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1200" height="360" viewBox="0 0 1200 360"
+     role="img" aria-labelledby="title desc">
+  <title id="title">工作原理：一条系统命令的生命周期</title>
+  <desc id="desc">Keep Awake 启动子进程 /usr/bin/caffeinate -s -w PID，创建 PreventSystemSleep 系统防睡眠断言；停止时只终止自己保存的子进程，应用退出时 caffeinate 随 -w 联动结束、断言自动释放。</desc>
+
+  <defs>
+    <linearGradient id="night" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#111B2B"/>
+      <stop offset="1" stop-color="#0B1220"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="360" rx="26" fill="url(#night)"/>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif">
+    <text x="64" y="80" font-size="40" font-weight="700" fill="#F2F6FC">工作原理：一条系统命令的生命周期</text>
+
+    <g id="node-app">
+      <rect x="64" y="130" width="260" height="96" rx="14" fill="#16202E" stroke="#2A3648"/>
+      <text x="88" y="170" font-size="24" font-weight="600" fill="#F2F6FC">Keep Awake.app</text>
+      <text x="88" y="200" font-size="18" fill="#8FA0B5">NSStatusItem 驱动</text>
+    </g>
+
+    <g id="edge-spawn" stroke="#8FA0B5" stroke-width="2">
+      <line x1="324" y1="178" x2="414" y2="178"/>
+      <path d="M424 178 l-12 -6 v12 z" fill="#8FA0B5" stroke="none"/>
+    </g>
+    <text x="374" y="160" font-size="18" text-anchor="middle" fill="#8FA0B5">启动子进程</text>
+
+    <g id="node-caffeinate">
+      <rect x="424" y="130" width="380" height="96" rx="14" fill="#16202E" stroke="#2A3648"/>
+      <text x="448" y="170" font-size="22" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#F0B450">/usr/bin/caffeinate</text>
+      <text x="448" y="200" font-size="22" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#C7D3E2">-s -w &lt;Keep Awake PID&gt;</text>
+    </g>
+
+    <g id="edge-assert" stroke="#8FA0B5" stroke-width="2">
+      <line x1="804" y1="178" x2="874" y2="178"/>
+      <path d="M884 178 l-12 -6 v12 z" fill="#8FA0B5" stroke="none"/>
+    </g>
+    <text x="844" y="160" font-size="18" text-anchor="middle" fill="#8FA0B5">创建断言</text>
+
+    <g id="node-assertion">
+      <rect x="884" y="130" width="252" height="96" rx="14" fill="#16202E" stroke="#2A3648"/>
+      <text x="908" y="170" font-size="20" font-weight="600" fill="#F2F6FC">PreventSystemSleep</text>
+      <text x="908" y="200" font-size="18" fill="#8FA0B5">系统防睡眠断言</text>
+    </g>
+
+    <g id="notes" font-size="20" fill="#C7D3E2">
+      <rect x="64" y="258" width="10" height="10" rx="2" fill="#F0B450"/>
+      <text x="88" y="272">停止：只终止 Keep Awake 保存的子进程，不动其他程序的 caffeinate。</text>
+      <rect x="64" y="292" width="10" height="10" rx="2" fill="#4C8DFF"/>
+      <text x="88" y="306">退出：-w 让 caffeinate 随应用结束，断言自动释放，不留后台进程。</text>
+    </g>
+  </g>
+</svg>
