@@ -43,6 +43,8 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         powerSourceItem.isEnabled = false
         powerSourceItem.image = NSImage(systemSymbolName: "bolt.fill", accessibilityDescription: "供电状态")
 
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "-"
+
         let updateItem = NSMenuItem(
             title: "检查更新…",
             action: #selector(SPUStandardUpdaterController.checkForUpdates(_:)),
@@ -55,7 +57,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         websiteItem.target = self
         websiteItem.image = NSImage(systemSymbolName: "globe", accessibilityDescription: "官方网站")
 
-        let quitItem = NSMenuItem(title: "退出 Keep Awake", action: #selector(quit), keyEquivalent: "q")
+        let quitItem = NSMenuItem(title: "退出 Keep Awake \(version)", action: #selector(quit), keyEquivalent: "q")
         quitItem.target = self
         quitItem.image = NSImage(systemSymbolName: "power", accessibilityDescription: "退出")
 
