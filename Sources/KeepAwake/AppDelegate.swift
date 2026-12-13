@@ -1,16 +1,39 @@
 import AppKit
+import Sparkle
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, SPUUpdaterDelegate {
     private var statusBarController: StatusBarController?
+    private var welcomeWindowController: WelcomeWindowController?
+    private var isInstallingUpdate = false
+    private lazy var updaterController = SPUStandardUpdaterController(
+        startingUpdater: true,
+        updaterDelegate: self,
+        userDriverDelegate: nil
+    )
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
-        statusBarController = StatusBarController()
+        statusBarController = StatusBarController(updaterController: updaterController)
+        showWelcomeIfNeeded()
+    }
+
+    private func showWelcomeIfNeeded() {
+        let defaults = UserDefaults.standard
+        let key = "hasShownWelcome"
+        guard !defaults.bool(forKey: key) else { return }
+
+        let controller = WelcomeWindowController { [weak self] in
+            defaults.set(true, forKey: key)
+            self?.welcomeWindowController = nil
+        }
+        welcomeWindowController = controller
+        controller.showWindow(nil)
+        NSApp.activate(ignoringOtherApps: true)
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        guard SleepController.shared.needsQuitConfirmation else {
+        guard !isInstallingUpdate, SleepController.shared.needsQuitConfirmation else {
             return .terminateNow
         }
 
@@ -28,5 +51,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         SleepController.shared.stop()
+    }
+
+    func updater(_ updater: SPUUpdater, willInstallUpdate item: SUAppcastItem) {
+        isInstallingUpdate = true
+        SleepController.shared.stop()
+    }
+
+    func updater(_ updater: SPUUpdater, didAbortWithError error: Error) {
+        isInstallingUpdate = false
     }
 }

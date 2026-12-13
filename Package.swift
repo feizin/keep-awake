@@ -9,6 +9,9 @@ let package = Package(
     products: [
         .executable(name: "KeepAwake", targets: ["KeepAwake"])
     ],
+    dependencies: [
+        .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.10.1")
+    ],
     targets: [
         .target(
             name: "KeepAwakeCore",
@@ -16,7 +19,10 @@ let package = Package(
         ),
         .executableTarget(
             name: "KeepAwake",
-            dependencies: ["KeepAwakeCore"],
+            dependencies: [
+                "KeepAwakeCore",
+                .product(name: "Sparkle", package: "Sparkle")
+            ],
             path: "Sources/KeepAwake"
         ),
         .executableTarget(

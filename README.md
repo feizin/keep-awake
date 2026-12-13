@@ -2,7 +2,7 @@
   <img src="./assets/readme/hero.svg" width="100%" alt="Keep Awake：macOS 菜单栏一键防睡眠工具，长任务不中断，手机随时远程 Vibe Coding；基于系统 caffeinate，原生 Swift 实现">
 </p>
 
-Keep Awake 是一款轻量、原生的 macOS 菜单栏工具：点一下开启防睡眠，再点一下停止。下载、构建、备份等长任务安心跑完；出门在外，用手机随时远程连回 Mac 做 Vibe Coding，也不怕它中途睡着、会话断开。底层只调用系统自带的 `caffeinate`，不需要管理员权限、网络服务或第三方运行时。
+Keep Awake 是一款轻量、原生的 macOS 菜单栏工具：点一下开启防睡眠，再点一下停止。下载、构建、备份等长任务安心跑完；出门在外，用手机随时远程连回 Mac 做 Vibe Coding，也不怕它中途睡着、会话断开。底层只调用系统自带的 `caffeinate`，不需要管理员权限或第三方运行时；仅检查更新时需要网络。
 
 ## 状态一眼可辨
 
@@ -17,7 +17,7 @@ Keep Awake 是一款轻量、原生的 macOS 菜单栏工具：点一下开启�
 - 只停止 Keep Awake 自己创建的 `caffeinate` 子进程，不使用 `killall` / `pkill`，不影响其他程序。
 - `caffeinate -w` 绑定应用生命周期：应用退出（含异常退出）后断言自动释放，不留后台进程。
 - 防睡眠开启期间退出应用需要二次确认，避免误关。
-- 不申请完全磁盘访问、辅助功能等无关权限，也不依赖网络连接。
+- 不申请完全磁盘访问、辅助功能等无关权限；核心防睡眠功能不依赖网络，仅检查更新时访问更新源。
 
 ## 工作原理
 
@@ -113,11 +113,13 @@ keep-awake/
 <details>
 <summary>分发说明</summary>
 
-当前打包脚本使用本地 ad hoc 签名，适合本机开发和测试。正式对外分发前还需要：
+当前打包脚本使用本地 ad hoc 签名，适合本机开发和测试，并会生成嵌入 Sparkle 的 App 与 ZIP。应用通过 Sparkle 检查更新，发布时需要将签名 ZIP 上传到 GitHub Releases，并将 `appcast.xml` 部署到 `https://keepawake.feizin.top/appcast.xml`。
 
-- 配置唯一的正式 Bundle Identifier。
-- 使用 Developer ID 证书签名。
+正式对外分发前还需要：
+
+- 保持 Bundle Identifier 稳定，使用 Developer ID 证书签名。
 - 完成 Apple 公证。
+- 妥善备份 Sparkle EdDSA 私钥，不要将私钥提交仓库。
 - 按需要制作 DMG 或其他安装包。
 
 第三方菜单栏图标的授权与署名要求应在公开发布前另行确认。
